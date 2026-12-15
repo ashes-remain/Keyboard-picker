@@ -13,6 +13,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unpack project from zip (if the zip was uploaded)
+        run: |
+          ZIP=$(find . -name 'KeyboardPicker.zip' -not -path './.git/*' | head -1)
+          if [ -n "$ZIP" ]; then
+            unzip -o -q "$ZIP" -d /tmp/kp
+            cp -r /tmp/kp/KeyboardPicker/. .
+          fi
+          ls -la
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -33,6 +42,7 @@ jobs:
         with:
           tag_name: latest
           name: Keyboard Picker (latest build)
+          prerelease: false
           make_latest: true
           files: KeyboardPicker.apk
 
